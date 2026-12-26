@@ -15,6 +15,7 @@ jobs:
     name: Build and Test
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+
     env:
       OCTOPUS_APP_VERSION: ${{ github.sha }}
 
@@ -28,7 +29,8 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y shellcheck
           fi
-          shellcheck scripts/*.sh
+
+          shellcheck scripts/*.sh terraform/user-data.sh
 
       - name: Run application tests
         run: make test
@@ -36,8 +38,27 @@ jobs:
       - name: Provision and validate infrastructure
         run: make setup
 
-      - name: Validate NGINX configuration
-        run: docker compose exec -T nginx nginx -t
+      - name: Verify all four seed records
+        shell: bash
+        run: |
+          docker compose exec -T mongodb mongosh --quiet --eval '
+            const env = process.env;
+            const database = db.getSiblingDB(env.MONGODB_DATABASE);
+
+            database.auth(
+              env.MONGODB_APP_USERNAME,
+              env.MONGODB_APP_PASSWORD
+            );
+
+            print(JSON.stringify(
+              database.fruits.find().sort({ _id: 1 }).toArray()
+            ));
+          ' | jq -e '. == [
+            {"_id":1,"name":"apples","qty":5,"rating":3},
+            {"_id":2,"name":"bananas","qty":7,"rating":1,"microsieverts":0.1},
+            {"_id":3,"name":"oranges","qty":6,"rating":2},
+            {"_id":4,"name":"avocados","qty":3,"rating":5}
+          ]'
 
       - name: Verify initial apple inventory
         run: |
@@ -48,8 +69,9 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: docker save "octopus-app:$GITHUB_SHA" -o /tmp/octopus.tar
 
-      - uses: actions/upload-artifact@v7
+      - name: Upload production image
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
         with:
           name: production-image
           path: /tmp/octopus.tar
@@ -66,10 +88,42 @@ jobs:
         if: always()
         run: docker compose down -v
 
+  terraform:
+    name: Terraform Validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+
+      - name: Check Terraform formatting
+        run: terraform fmt -recursive -check -diff terraform
+
+      - name: Validate Terraform configurations
+        shell: bash
+        run: |
+          for dir in terraform terraform/bootstrap; do
+            terraform -chdir="$dir" init \
+              -backend=false \
+              -input=false \
+              -lockfile=readonly
+
+            terraform -chdir="$dir" validate
+          done
+
   deploy:
-    needs: validate
+    needs: [validate, terraform]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+
     permissions:
       contents: read
       id-token: write
+
     uses: ./.github/workflows/cd.yml
