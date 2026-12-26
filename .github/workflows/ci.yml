@@ -15,6 +15,8 @@ jobs:
     name: Build and Test
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      OCTOPUS_APP_VERSION: ${{ github.sha }}
 
     steps:
       - name: Checkout repository
@@ -42,6 +44,18 @@ jobs:
           curl -fsS --max-time 10 http://localhost/api/apples |
             jq -e '.name == "apples" and .qty == 5 and .rating == 3'
 
+      - name: Save tested production image
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: docker save "octopus-app:$GITHUB_SHA" -o /tmp/octopus.tar
+
+      - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: production-image
+          path: /tmp/octopus.tar
+          retention-days: 1
+          if-no-files-found: error
+
       - name: Collect diagnostics
         if: failure()
         run: |
@@ -51,3 +65,11 @@ jobs:
       - name: Cleanup
         if: always()
         run: docker compose down -v
+
+  deploy:
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/cd.yml
