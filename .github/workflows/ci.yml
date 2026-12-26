@@ -1,0 +1,53 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Build and Test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Validate shell scripts
+        run: |
+          if ! command -v shellcheck >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y shellcheck
+          fi
+          shellcheck scripts/*.sh
+
+      - name: Run application tests
+        run: make test
+
+      - name: Provision and validate infrastructure
+        run: make setup
+
+      - name: Validate NGINX configuration
+        run: docker compose exec -T nginx nginx -t
+
+      - name: Verify initial apple inventory
+        run: |
+          curl -fsS --max-time 10 http://localhost/api/apples |
+            jq -e '.name == "apples" and .qty == 5 and .rating == 3'
+
+      - name: Collect diagnostics
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail 50
+
+      - name: Cleanup
+        if: always()
+        run: docker compose down -v
