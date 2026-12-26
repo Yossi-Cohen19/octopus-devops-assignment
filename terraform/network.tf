@@ -14,6 +14,7 @@ resource "aws_internet_gateway" "demo" {
 
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.demo.id
+
   route {
     cidr_block = "0.0.0.0/0"
     gateway_id = aws_internet_gateway.demo.id
@@ -33,7 +34,7 @@ resource "aws_security_group" "web" {
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
-    cidr_blocks = [var.http_cidr]
+    cidr_blocks = var.enable_public_access ? ["0.0.0.0/0"] : [var.http_cidr]
   }
 
   egress {
