@@ -30,7 +30,9 @@ fi
 chmod 600 .env
 
 docker compose config --quiet
-docker compose build app-01
+if [[ ${1:-} != --prebuilt ]]; then
+    docker compose build app-01
+fi
 if ! docker compose up -d --no-build --wait --wait-timeout "${STARTUP_TIMEOUT:-120}"; then
     docker compose ps -a
     exit 1
