@@ -17,6 +17,11 @@ resource "aws_iam_role_policy" "host" {
     Version = "2012-10-17"
     Statement = [
       {
+        Effect   = "Allow"
+        Action   = "ssm:PutParameter"
+        Resource = aws_ssm_parameter.deployment.arn
+      },
+      {
         Effect = "Allow"
         Action = [
           "ssm:UpdateInstanceInformation",
@@ -77,6 +82,11 @@ resource "aws_iam_role_policy" "deploy" {
     Statement = [
       {
         Effect   = "Allow"
+        Action   = "ssm:GetParameter"
+        Resource = aws_ssm_parameter.deployment.arn
+      },
+      {
+        Effect   = "Allow"
         Action   = "ecr:GetAuthorizationToken"
         Resource = "*"
       },
@@ -95,4 +105,15 @@ resource "aws_iam_role_policy" "deploy" {
       }
     ]
   })
+}
+
+# Only the EC2 host writes the result. Terraform owns the parameter, not its live value.
+resource "aws_ssm_parameter" "deployment" {
+  name  = "/octopus/deployment-status"
+  type  = "String"
+  value = "pending"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
 }
