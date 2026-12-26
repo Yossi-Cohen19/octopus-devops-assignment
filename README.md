@@ -1,43 +1,57 @@
-# Octopus DevOps Assignment
+# Octopus Apple Inventory
 
-A containerized Node.js web application that retrieves and displays
-the number of apples stored in a MongoDB database.
+A Node.js application reads the apple count from MongoDB on every page request.
+NGINX distributes requests between two Express replicas. Both serve the same
+HTML page and identify themselves in the `X-Served-By` response header.
 
-## Project Objectives
+## Quick start
 
-- Provision the complete application environment from scratch.
-- Run each architectural component in an isolated container.
-- Retrieve application data dynamically from MongoDB.
-- Define infrastructure and configuration as code.
-- Automate deployment and validation.
-- Provide a reproducible local development environment.
+From the repository root, run the following command with Docker Engine,
+Docker Compose v2 or later with `--wait`, Bash, OpenSSL, curl and jq installed.
+Port 80 must be free on the loopback interface. Make is optional.
 
-## Planned Technology Stack
+```bash
+./scripts/setup.sh
+```
 
-| Component | Technology |
-|---|---|
-| Application | Node.js, Express |
-| Database | MongoDB |
-| Containerization | Docker |
-| Service orchestration | Docker Compose |
-| Reverse proxy and load balancing | NGINX |
-| Infrastructure as Code | Terraform |
-| Cloud provider | AWS |
-| CI/CD | GitHub Actions |
-| Automation | Bash, Make |
+Open [the inventory](http://127.0.0.1/). A fresh database contains five apples.
+The first run generates local credentials in `.env`. Keep this file private
+and preserve it while reusing the database volume.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    Browser -->|"127.0.0.1:80"| N["NGINX"]
+    N -->|"frontend"| A["app-01:3000"]
+    N -->|"frontend"| B["app-02:3000"]
+    A -->|"internal backend"| M[("MongoDB:27017")]
+    B -->|"internal backend"| M
+    M --> V[("Named data volume")]
+```
+
+Only NGINX publishes a host port. The replicas run as the node user with
+a read-only root filesystem and use a read-only MongoDB account.
+The two replicas tolerate a single application outage. The Docker host,
+NGINX and the database are each single points of failure.
+
+## Operations
+
+| Command | Purpose |
+| --- | --- |
+| `make setup` | Build once, start services, wait for health and verify the stack |
+| `make test` | Run the 17 Node.js tests with a simulated database |
+| `make validate` | Compare MongoDB, API and HTML values and exercise both replicas |
+| `make status` | Show service states and published ports |
+| `make logs` | Follow the last 50 log lines per service |
+| `make down` | Stop and remove containers and networks while retaining data |
+
+Use `/nginx-health` for the proxy, `/health` for application liveness,
+`/ready` for database connectivity, `/version` for build information and
+`/api/apples` for the current record.
 
 ## AI Usage Disclosure
 
-## AI Usage Disclosure
-
-AI-assisted development tools (ChatGPT and Claude) were
-used for architecture discussions, code generation,
-troubleshooting, and documentation.
-
-All implementation decisions, code reviews, testing,
-and validation were performed by me. I take full
-responsibility for the submitted solution.
-
-## Author
-
-Yossi Cohen
+I used ChatGPT for architecture discussions, code and template generation,
+test design, troubleshooting and documentation. I ran local checks and
+reviewed the results during development.

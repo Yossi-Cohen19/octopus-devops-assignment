@@ -1,38 +1,17 @@
-# Local dependencies
-node_modules/
-.npm/
-
-# Environment variables and secrets
-.env
-.env.*
-*.pem
-*.key
-*.p12
-*.pfx
-secrets/
-
-# Test coverage reports
-coverage/
-.nyc_output/
-
-# Logs
-*.log
-npm-debug.log*
-
-# Version control
-.git/
-.gitignore
-
-# Development tools
-.vscode/
-.idea/
-
-# Operating system files
-.DS_Store
-
-# Temporary files
-tmp/
-*.tmp
-
-# Documentation
-*.md
+# Send only the files needed by the test and production stages.
+**
+!package.json
+!package-lock.json
+!src/
+!src/**
+!public/
+!public/**
+!views/
+!views/**
+!tests/
+!tests/**
+**/.env*
+**/*.key
+**/*.pem
+**/node_modules
+**/secrets

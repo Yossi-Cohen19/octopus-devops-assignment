@@ -2,156 +2,90 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Apple Inventory | Octopus</title>
-
   <link rel="stylesheet" href="/style.css">
 </head>
-
 <body>
-
   <main class="container">
-
     <header class="header">
-
       <div class="brand">
         <span class="brand-icon">🍎</span>
         <span>Apple Inventory</span>
       </div>
-
       <div class="status">
         <span class="status-dot"></span>
         Database connected
       </div>
-
     </header>
 
     <section class="hero">
-
-      <p class="eyebrow">
-        OCTOPUS · DEVOPS ASSIGNMENT
-      </p>
-
+      <p class="eyebrow">OCTOPUS · DEVOPS ASSIGNMENT</p>
       <h1>Hello, World!</h1>
-
-      <p class="subtitle">
-        Here's what's currently in our inventory.
-      </p>
-
+      <p class="subtitle">Here's what's currently in our inventory.</p>
     </section>
 
     <section class="inventory-card">
-
       <div class="inventory-content">
-
         <div class="inventory-info">
-
           <p class="label">AVAILABLE INVENTORY</p>
-
           <div class="quantity-row">
-
-            <span
-              class="quantity"
-              id="apple-quantity"
-            ><%= apples.qty %></span>
-
-            <span class="unit">
-              <%= apples.qty === 1 ? 'Apple' : 'Apples' %>
-            </span>
-
+            <span class="quantity" id="apple-quantity"><%= apples.qty %></span>
+            <span class="unit"><%= apples.qty === 1 ? 'Apple' : 'Apples' %></span>
           </div>
-
           <div class="rating">
-
             <span class="stars" aria-hidden="true">
               <% for (let i = 1; i <= 5; i++) { %>
                 <span class="<%= i <= apples.rating ? 'filled' : '' %>">★</span>
               <% } %>
             </span>
-
-            <span class="rating-value">
-              <%= apples.rating %> / 5
-            </span>
-
+            <span class="rating-value"><%= apples.rating %> / 5</span>
           </div>
-
         </div>
-
         <div class="apple-display" aria-hidden="true">
-
           <% for (let i = 0; i < Math.min(apples.qty, 10); i++) { %>
             <span class="apple">🍎</span>
           <% } %>
-
           <% if (apples.qty > 10) { %>
-            <span class="extra-apples">
-              +<%= apples.qty - 10 %>
-            </span>
+            <span class="extra-apples">+<%= apples.qty - 10 %></span>
           <% } %>
-
           <% if (apples.qty === 0) { %>
             <span class="empty">Out of stock</span>
           <% } %>
-
         </div>
-
       </div>
-
       <div class="inventory-footer">
-
         <span>Live data from MongoDB</span>
-
-        <a href="/" class="refresh-button">
-          ↻ Refresh inventory
-        </a>
-
+        <a href="/" class="refresh-button">↻ Refresh inventory</a>
       </div>
-
     </section>
 
     <section class="system-section">
-
       <h2>System information</h2>
-
       <div class="system-grid">
-
         <div class="system-card">
           <span class="system-label">Served by</span>
           <code id="instance"><%= instance %></code>
         </div>
-
         <div class="system-card">
           <span class="system-label">Database</span>
           <code>MongoDB</code>
         </div>
-
         <div class="system-card">
           <span class="system-label">Version</span>
           <code><%= version %></code>
         </div>
-
       </div>
-
     </section>
 
     <footer class="footer">
-
       <span>Built by Yossi Cohen</span>
-
       <nav>
         <a href="/api/apples">API</a>
         <a href="/health">Health</a>
         <a href="/ready">Readiness</a>
       </nav>
-
     </footer>
-
   </main>
-
 </body>
 </html>

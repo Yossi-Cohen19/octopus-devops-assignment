@@ -1,28 +1,5 @@
-# Normalize text files
-* text=auto
-
-# Shell scripts
-*.sh text eol=lf
-
-# Application files
-*.js text eol=lf
-*.json text eol=lf
-*.html text eol=lf
-*.css text eol=lf
-
-# Infrastructure and configuration
-*.tf text eol=lf
-*.hcl text eol=lf
-*.yaml text eol=lf
-*.yml text eol=lf
-*.conf text eol=lf
-Dockerfile text eol=lf
-Makefile text eol=lf
-
-# Documentation
-*.md text eol=lf
-
-# Binary files
+* text=auto eol=lf
 *.png binary
 *.jpg binary
+*.webp binary
 *.pdf binary

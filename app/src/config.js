@@ -7,9 +7,7 @@ function loadConfig(env = process.env) {
     throw new Error('PORT must be an integer between 1 and 65535');
   }
 
-  if (!env.MONGODB_URI) {
-    throw new Error('MONGODB_URI is required');
-  }
+  if (!env.MONGODB_URI) throw new Error('MONGODB_URI is required');
 
   return Object.freeze({
     port,
