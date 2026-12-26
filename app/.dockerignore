@@ -1,0 +1,38 @@
+# Local dependencies
+node_modules/
+.npm/
+
+# Environment variables and secrets
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# Test coverage reports
+coverage/
+.nyc_output/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Version control
+.git/
+.gitignore
+
+# Development tools
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+
+# Temporary files
+tmp/
+*.tmp
+
+# Documentation
+*.md
